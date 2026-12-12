@@ -1,0 +1,33 @@
+name: Deploy Lokify PWA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['web/**', 'tests/**', 'package.json', '.github/workflows/deploy-pages.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: lokify-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Version the Service Worker
+        run: sed -i "s/const VERSION='DEV'/const VERSION='${GITHUB_SHA}'/" web/sw.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4

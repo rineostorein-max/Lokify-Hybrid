@@ -1,0 +1,13 @@
+.DS_Store
+*.apk
+*.aab
+*.jks
+*.keystore
+.env*
+node_modules/
+app/.dart_tool/
+app/.gradle-cache/
+app/build/
+app/android/.gradle/
+app/android/local.properties
+app/android/key.properties
